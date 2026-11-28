@@ -82,7 +82,7 @@ export default function Index({ documents }) {
                                         <td className="p-3">
                                             {document.photo ? (
                                                 <a
-                                                    href={`/storage/${document.photo}`}
+                                                    href={`/documents-vehicules/${document.id}/photo`}
                                                     target="_blank"
                                                     rel="noreferrer"
                                                     className="text-blue-600 underline"

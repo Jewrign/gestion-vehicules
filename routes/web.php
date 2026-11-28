@@ -13,121 +13,132 @@ use App\Http\Controllers\RapportMensuelController;
 use App\Http\Controllers\DashboardController;
 
 
+
 Route::inertia('/', 'welcome')->name('home');
 
-Route::middleware(['auth', 'verified'])->group(function () {});
+Route::middleware(['auth', 'verified'])->group(function () {
 
-Route::get('/dashboard', [DashboardController::class, 'index'])
-    ->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])
+        ->name('dashboard');
 
-Route::post(
-    '/contrats/{contrat}/versements',
-    [VersementController::class, 'store']
-)->name('versements.store');
+    Route::post(
+        '/contrats/{contrat}/versements',
+        [VersementController::class, 'store']
+    )->name('contrats.versements.store');
 
-Route::get('/chauffeurs', [ChauffeurController::class, 'index'])
-    ->name('chauffeurs.index');
+    // Chauffeurs
+    Route::get('/chauffeurs', [ChauffeurController::class, 'index'])
+        ->name('chauffeurs.index');
 
-Route::get('/chauffeurs/create', [ChauffeurController::class, 'create'])
-    ->name('chauffeurs.create');
+    Route::get('/chauffeurs/create', [ChauffeurController::class, 'create'])
+        ->name('chauffeurs.create');
 
+    Route::post('/chauffeurs', [ChauffeurController::class, 'store'])
+        ->name('chauffeurs.store');
 
-Route::post('/chauffeurs', [ChauffeurController::class, 'store'])
-    ->name('chauffeurs.store');
+    Route::get('/chauffeurs/{chauffeur}/edit', [ChauffeurController::class, 'edit'])
+        ->name('chauffeurs.edit');
 
+    Route::put('/chauffeurs/{chauffeur}', [ChauffeurController::class, 'update'])
+        ->name('chauffeurs.update');
 
-Route::get('/chauffeurs/{chauffeur}/edit', [ChauffeurController::class, 'edit'])
-    ->name('chauffeurs.edit');
+    Route::delete('/chauffeurs/{chauffeur}', [ChauffeurController::class, 'destroy'])
+        ->name('chauffeurs.destroy');
 
+    // Véhicules
+    Route::get('/vehicules', [VehiculeController::class, 'index'])
+        ->name('vehicules.index');
 
-Route::put('/chauffeurs/{chauffeur}', [ChauffeurController::class, 'update'])
-    ->name('chauffeurs.update');
+    Route::get('/vehicules/create', [VehiculeController::class, 'create'])
+        ->name('vehicules.create');
 
-Route::delete('/chauffeurs/{chauffeur}', [ChauffeurController::class, 'destroy'])
-    ->name('chauffeurs.destroy');
+    Route::post('/vehicules', [VehiculeController::class, 'store'])
+        ->name('vehicules.store');
 
-Route::get('/vehicules', [VehiculeController::class, 'index'])
-    ->name('vehicules.index');
+    Route::get('/vehicules/{vehicule}/edit', [VehiculeController::class, 'edit'])
+        ->name('vehicules.edit');
 
-Route::get('/vehicules/create', [VehiculeController::class, 'create'])
-    ->name('vehicules.create');
+    Route::put('/vehicules/{vehicule}', [VehiculeController::class, 'update'])
+        ->name('vehicules.update');
 
-Route::post('/vehicules', [VehiculeController::class, 'store'])
-    ->name('vehicules.store');
+    Route::delete('/vehicules/{vehicule}', [VehiculeController::class, 'destroy'])
+        ->name('vehicules.destroy');
 
-Route::get('/vehicules/{vehicule}/edit', [VehiculeController::class, 'edit'])
-    ->name('vehicules.edit');
+    // Contrats
+    Route::get('/contrats', [ContratController::class, 'index'])
+        ->name('contrats.index');
 
-Route::put('/vehicules/{vehicule}', [VehiculeController::class, 'update'])
-    ->name('vehicules.update');
+    Route::get('/contrats/create', [ContratController::class, 'create'])
+        ->name('contrats.create');
 
-Route::delete('vehicules/{vehicule}', [VehiculeController::class, 'destroy'])
-    ->name('vehicules.destroy');
+    Route::post('/contrats', [ContratController::class, 'store'])
+        ->name('contrats.store');
 
-Route::get('/contrats', [ContratController::class, 'index'])
-    ->name('contrats.index');
+    Route::get('/contrats/{contrat}/edit', [ContratController::class, 'edit'])
+        ->name('contrats.edit');
 
-Route::get('/contrats/create', [ContratController::class, 'create'])
-    ->name('contrats.create');
+    Route::put('/contrats/{contrat}', [ContratController::class, 'update'])
+        ->name('contrats.update');
 
-Route::post('/contrats', [ContratController::class, 'store'])
-    ->name('contrats.store');
+    Route::put('/contrats/{contrat}/terminer', [ContratController::class, 'terminer'])
+        ->name('contrats.terminer');
 
-Route::get('/contrats/{contrat}/edit', [ContratController::class, 'edit'])
-    ->name('contrats.edit');
+    // Versements
+    Route::get('/versements', [VersementController::class, 'index'])
+        ->name('versements.index');
 
-Route::put('/contrats/{contrat}', [ContratController::class, 'update'])
-    ->name('contrats.update');
+    Route::get('/versements/create', [VersementController::class, 'create'])
+        ->name('versements.create');
 
-Route::put('/contrats/{contrat}/terminer', [ContratController::class, 'terminer'])
-    ->name('contrats.terminer');
+    Route::post('/versements', [VersementController::class, 'store'])
+        ->name('versements.store');
 
-Route::get('/versements', [VersementController::class, 'index'])
-    ->name('versements.index');
+    Route::get('/versements/prochaine-periode', [
+        VersementController::class,
+        'prochainePeriode',
+    ])->name('versements.prochaine-periode');
 
-Route::get('/versements/create', [VersementController::class, 'create'])
-    ->name('versements.create');
+    Route::get('/versements/{versement}', [VersementController::class, 'show'])
+        ->whereNumber('versement')
+        ->name('versements.show');
 
-Route::post('/versements', [VersementController::class, 'store'])
-    ->name('versements.store');
+    // Dépenses
+    Route::get('/depenses', [DepenseController::class, 'index'])
+        ->name('depenses.index');
 
-Route::get('/versements/prochaine-periode', [
-    VersementController::class,
-    'prochainePeriode',
-])->name('versements.prochaine-periode');
+    Route::get('/depenses/create', [DepenseController::class, 'create'])
+        ->name('depenses.create');
 
-Route::get('/versements/{versement}', [VersementController::class, 'show'])
-    ->whereNumber('versement')
-    ->name('versements.show');
+    Route::post('/depenses', [DepenseController::class, 'store'])
+        ->name('depenses.store');
 
-Route::get('/depenses', [DepenseController::class, 'index'])
-    ->name('depenses.index');
+    Route::get('/depenses/{depense}/edit', [DepenseController::class, 'edit'])
+        ->name('depenses.edit');
 
-Route::get('/depenses/create', [DepenseController::class, 'create'])
-    ->name('depenses.create');
+    Route::put('/depenses/{depense}', [DepenseController::class, 'update'])
+        ->name('depenses.update');
 
-Route::post('/depenses', [DepenseController::class, 'store'])
-    ->name('depenses.store');
+    Route::delete('/depenses/{depense}', [DepenseController::class, 'destroy'])
+        ->name('depenses.destroy');
 
-Route::get('/depenses/{depense}/edit', [DepenseController::class, 'edit'])
-    ->name('depenses.edit');
+    // Suivi technique
+    Route::resource('pannes', PanneController::class)
+        ->except(['show']);
 
-Route::put('/depenses/{depense}', [DepenseController::class, 'update'])
-    ->name('depenses.update');
+    Route::resource('entretiens', EntretienController::class)
+        ->except(['show']);
 
-Route::delete('/depenses/{depense}', [DepenseController::class, 'destroy'])
-    ->name('depenses.destroy');
+    Route::resource('documents-vehicules', DocumentVehiculeController::class)
+        ->except(['show']);
 
-Route::resource('pannes', PanneController::class)
-    ->except(['show']);
+    Route::get(
+        '/documents-vehicules/{documents_vehicule}/photo',
+        [DocumentVehiculeController::class, 'photo']
+    )->name('documents-vehicules.photo');
 
-Route::resource('entretiens', EntretienController::class)
-    ->except(['show']);
-
-Route::resource('documents-vehicules', DocumentVehiculeController::class)
-    ->except(['show']);
-
-Route::get('/rapports/mensuel', [RapportMensuelController::class, 'index'])
-    ->name('rapports.mensuel');
+    // Rapports
+    Route::get('/rapports/mensuel', [RapportMensuelController::class, 'index'])
+        ->name('rapports.mensuel');
+});
 
 require __DIR__ . '/settings.php';

@@ -134,7 +134,7 @@ export default function Edit({ document, vehicules }) {
                         <div>
                             <p className="mb-2">Photo actuelle :</p>
                             <a
-                                href={`/storage/${document.photo}`}
+                                href={`/documents-vehicules/${document.id}/photo`}
                                 target="_blank"
                                 rel="noreferrer"
                                 className="text-blue-600 underline"

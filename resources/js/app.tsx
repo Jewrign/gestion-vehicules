@@ -8,14 +8,19 @@ import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const pages = import.meta.glob('./pages/**/*.{jsx,tsx}');
 
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
-    resolve: (name) =>
-        resolvePageComponent(
-            `./pages/${name}.jsx`,
-            import.meta.glob('./pages/**/*.jsx'),
-        ),
+    resolve: (name) => {
+    const jsxPath = `./pages/${name}.jsx`;
+    const tsxPath = `./pages/${name}.tsx`;
+
+    return resolvePageComponent(
+        pages[jsxPath] ? jsxPath : tsxPath,
+        pages,
+    );
+},
     layout: (name) => {
         switch (true) {
             case name === 'welcome':

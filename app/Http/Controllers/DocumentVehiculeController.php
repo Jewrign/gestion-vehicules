@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\DocumentVehicule;
 use App\Models\Vehicule;
-use Dom\Document;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -22,6 +21,24 @@ class DocumentVehiculeController extends Controller
         ]);
     }
 
+    public function photo(DocumentVehicule $documents_vehicule)
+    {
+        $photoPath = $documents_vehicule->photo;
+
+        abort_unless(
+            $photoPath
+                && str_starts_with($photoPath, 'documents-vehicules/')
+                && basename($photoPath) === substr($photoPath, strlen('documents-vehicules/')),
+            404
+        );
+
+        abort_unless(Storage::disk('local')->exists($photoPath), 404);
+
+        return response()->file(
+            Storage::disk('local')->path($photoPath)
+        );
+    }
+
     public function create()
     {
         return Inertia::render('DocumentsVehicules/Create', [
@@ -37,12 +54,12 @@ class DocumentVehiculeController extends Controller
             'date_debut' => 'nullable|date',
             'date_expiration' => 'required|date',
             'montant' => 'required|numeric|min:0',
-            'photo' => 'nullable|image|max:5120',
+            'photo' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:5120',
         ]);
 
         if ($request->hasFile('photo')) {
             $validated['photo'] = $request->file('photo')
-                ->store('documents-vehicules', 'public');
+                ->store('documents-vehicules', 'local');
         }
 
         DocumentVehicule::create($validated);
@@ -72,18 +89,26 @@ class DocumentVehiculeController extends Controller
             'date_debut' => 'nullable|date',
             'date_expiration' => 'required|date',
             'montant' => 'required|numeric|min:0',
-            'photo' => 'nullable|image|max:5120',
+            'photo' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:5120',
         ]);
 
         unset($validated['photo']);
 
         if ($request->hasFile('photo')) {
-            if ($documents_vehicule->photo) {
-                Storage::disk('public')->delete($documents_vehicule->photo);
+            $nouvellePhoto = $request->file('photo')
+                ->store('documents-vehicules', 'local');
+
+            if ($nouvellePhoto === false) {
+                return back()->withErrors([
+                    'photo' => 'Impossible d’enregistrer la nouvelle photo.',
+                ]);
             }
 
-            $validated['photo'] = $request->file('photo')
-                ->store('documents-vehicules', 'public');
+            if ($documents_vehicule->photo) {
+                Storage::disk('local')->delete($documents_vehicule->photo);
+            }
+
+            $validated['photo'] = $nouvellePhoto;
         }
 
         $documents_vehicule->update($validated);
@@ -96,7 +121,7 @@ class DocumentVehiculeController extends Controller
     public function destroy(DocumentVehicule $documents_vehicule)
     {
         if ($documents_vehicule->photo) {
-            Storage::disk('public')->delete($documents_vehicule->photo);
+            Storage::disk('local')->delete($documents_vehicule->photo);
         }
 
         $documents_vehicule->delete();
